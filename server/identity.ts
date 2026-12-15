@@ -34,7 +34,7 @@ export class Identity {
  }
  async login(id:string,groups:string[],expiry:number,old=""){
   field.parse(id);
-  ensure(!this.machines.includes(id),"身份冲突",403);
+  ensure(id!=="scheduler"&&!this.machines.includes(id),"身份冲突",403);
   const fixed=this.members.find(m=>m.id===id);
   const matches:Actor[]=[];
   if(fixed) matches.push(fixed);

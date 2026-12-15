@@ -5,7 +5,7 @@ import {ensure,canonical,hash} from "../server/engine";
 import {sign,post,envelope,relay,type Envelope} from "../scripts/client";
 import {common,origin,grant,grantBody,effect,field,operation,reserveBody,request,service,type Effect} from "./protocol";
 export const connectorConfig=common.extend({
- observer:field,key:z.string().min(32),scope:field.optional()
+ observer:field,key:z.string().min(32)
 });
 type Config=z.infer<typeof connectorConfig>;
 const proof=z.object({
@@ -19,7 +19,7 @@ const record=z.object({requestKey:field,digest:z.string().regex(/^[a-f0-9]{64}$/
 type Receipt=z.infer<typeof record>;
 export interface Business{
  lookup(resource:string):Promise<Assignment>;
- execute(effect:Effect,digest:string):Promise<Receipt>;
+ execute(effect:Effect,digest:string,until:number):Promise<Receipt>;
  receipt(requestKey:string):Promise<Receipt>;
 }
 export function businessAPI(c:Config,url:string,token:string):Business{
@@ -28,7 +28,7 @@ export function businessAPI(c:Config,url:string,token:string):Business{
  const call=(path:string,body:object)=>request(base,path,token,{tenant:c.tenant,subject:c.subject,deployment:c.deployment,...body});
  return {
   lookup:async resource=>assignment.parse(await call("/access",{resource})),
-  execute:async(effect,digest)=>record.parse(await call("/execute",{effect,digest})),
+  execute:async(effect,digest,until)=>record.parse(await call("/execute",{effect,digest,until})),
   receipt:async requestKey=>record.parse(await call("/receipt",{requestKey}))
  };
 }
@@ -38,11 +38,12 @@ export function sandbox(file:string,dir:string):Business{
  const path=(key:string)=>join(dir,hash(key)+".json");
  return {
   lookup:async()=>ticket(),
-  async execute(e,digest){
+  async execute(e,digest,until){
     const t=await ticket();
     ensure(t.resource===e.resource&&t.version===e.version&&t.ops.includes(e.op)&&e.op!=="message.send","沙箱只支持工单与草稿",403);
     await mkdir(dir,{recursive:true,mode:0o700});
     const r:Receipt={requestKey:e.requestKey,digest,status:"已接受",ref:"sandbox://"+hash(e.requestKey),data:e.op==="ticket.read"?{title:t.title,version:t.version}:undefined};
+    ensure(Date.now()<until,"预留过期",409);
     await writeFile(path(e.requestKey),JSON.stringify({...r,draft:e.text}),{flag:"wx",mode:0o600});
     return r;
   },
@@ -84,9 +85,10 @@ export function connector(input:Config,business:Business){
      await authorize(e.resource,[e.op],1,e.version);
      const permit=await submit(s,"reserve",reserveBody(c,e,s.action,s.digest));
      ensure(permit.allow===true&&permit.id===s.action&&permit.digest===s.digest&&permit.requestKey===e.requestKey,"未获执行许可",403);
-     let r:Receipt|undefined;
+     ensure(Number.isSafeInteger(permit.until)&&Date.now()<permit.until,"预留过期",409);
+     let r:Receipt;
      try{
-       r=verifyReceipt(await business.execute(e,s.digest),e.requestKey,s.digest);
+       r=verifyReceipt(await business.execute(e,s.digest,permit.until),e.requestKey,s.digest);
      }catch{
        // A timeout can occur after the provider committed. Never submit twice.
        return settle(s.action,s.digest,e.requestKey);

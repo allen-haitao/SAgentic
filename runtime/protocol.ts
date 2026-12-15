@@ -1,7 +1,7 @@
 import express,{type Request,type Response} from "express";
 import {z} from "zod";
 import {timingSafeEqual} from "node:crypto";
-import {Problem,ensure,hash} from "../server/engine";
+import {Problem,hash} from "../server/engine";
 export const field=z.string().trim().min(1).max(96);
 const id=z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$/);
 const secret=z.string().min(32);

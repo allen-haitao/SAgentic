@@ -143,9 +143,9 @@ test("沙箱草稿落盘后不可重复写入，禁止真实发送",async()=>{
  await writeFile(file,JSON.stringify({tenant:"a",subject:"alex",resource:"T1",version:"1",title:"Issue",ops:["ticket.read","draft.create","message.send"],limit:3}));
  const b=sandbox(file,join(dir,"effects"));
  const e={requestKey:"r1",resource:"T1",task:"task",version:"1",op:"draft.create" as const,text:"draft"};
- await b.execute(e,"a".repeat(64));
- await assert.rejects(b.execute(e,"a".repeat(64)));
- await assert.rejects(b.execute({...e,requestKey:"r2",op:"message.send"},"a".repeat(64)));
+ await b.execute(e,"a".repeat(64),Date.now()+15000);
+ await assert.rejects(b.execute(e,"a".repeat(64),Date.now()+15000));
+ await assert.rejects(b.execute({...e,requestKey:"r2",op:"message.send"},"a".repeat(64),Date.now()+15000));
  assert.equal((await b.receipt(e.requestKey)).status,"已接受");
  assert.equal((await readdir(join(dir,"effects"))).length,1);
  }finally{await rm(dir,{recursive:true})}

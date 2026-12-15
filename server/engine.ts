@@ -620,7 +620,7 @@ export function run(s: State, a: Actor, op: string, b: any): any {
     allow(a, "responder", "runtime", "engineer");
     const t = d.tasks.find((v) => v.id === b.task);
     ensure(t, "任务不存在", 404);
-    if (a.role === "runtime") ensure(t.worker === a.work, "身份不符", 403);
+    if (a.role === "runtime") ensure(t.worker === a.work && t.by===a.id, "身份不符", 403);
     const ids = new Set([t.id]);
     for (const v of [...d.tasks].reverse())
       if (v.parent && ids.has(v.parent)) ids.add(v.id);
@@ -823,6 +823,7 @@ export function run(s: State, a: Actor, op: string, b: any): any {
     return {
       allow: true,
       id: x.id,
+      until: Math.min(x.until,now+15000),
       requestKey: x.requestKey,
       digest: x.digest,
     };

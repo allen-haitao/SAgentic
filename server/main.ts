@@ -285,7 +285,7 @@ async function main() {
       if (
         req.method === "POST" &&
         (!req.is("application/json") ||
-          (!req.header("x-source") && req.header("origin") !== origin))
+          ((req.path.startsWith("/api/auth/")||!req.header("x-source")) && req.header("origin") !== origin))
       )
         return res.status(403).json({ message: "需要同源 JSON 请求" });
       const ip = req.ip || "local",

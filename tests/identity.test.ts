@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {actor,Store} from "../server/store";
 import {Identity} from "../server/identity";
-import {secrets} from "../server/secrets";
+import { secrets } from "../server/secrets";
 import {migrate} from "../server/migrations";
 
 test("迁移可重复，登录流程只能消费一次，跨实例撤销会话及停权",async()=>{
@@ -56,5 +56,21 @@ test("密钥文件按进程隔离，拒绝多来源和明文 Vault",async()=>{
   assert.equal(env.OBSERVER_SECRET,undefined);
   await assert.rejects(secrets("control",env));
   await assert.rejects(secrets("control",{...process.env,VAULT_KV_URL:"http://example.invalid"}));
+ }finally{await rm(dir,{recursive:true})}
+});
+test("Vault KV v2 加载限定服务的字段，拒绝跨进程密钥",async t=>{
+ const dir=await mkdtemp(join(tmpdir(),"vault-"));
+ try{
+  const path=join(dir,"token");
+  await writeFile(path,"example-token\n");
+  const env:NodeJS.ProcessEnv={NODE_ENV:"test",VAULT_KV_URL:"https://vault.example.invalid/v1/kv/data/connector",VAULT_TOKEN_FILE:path};
+  t.mock.method(globalThis,"fetch",async(_url:URL,opt:RequestInit)=>{
+   assert.equal((opt.headers as Record<string,string>)["X-Vault-Token"],"example-token");
+   assert.equal(opt.redirect,"error");
+   return Response.json({data:{data:{OBSERVER_SECRET:"fixture-key"}}});
+  });
+  await secrets("connector",env);
+  assert.equal(env.OBSERVER_SECRET,"fixture-key");
+  await assert.rejects(secrets("gateway",env));
  }finally{await rm(dir,{recursive:true})}
 });

@@ -6,7 +6,7 @@ import {
 } from "node:crypto";
 import { type Request, type Response } from "express";
 import { type Actor, roles } from "./model";
-import { canonical, ensure, Problem } from "./engine";
+import { canonical, ensure } from "./engine";
 import { Identity } from "./identity";
 import { actor, demo } from "./store";
 const env = process.env;
