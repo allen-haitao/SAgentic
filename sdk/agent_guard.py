@@ -38,5 +38,12 @@ class AgentGuard:
             command["text"] = text
         return self._send("execute", command)
 
+    def model(self, *, task: str, request_key: str, alias: str, prompt: str, max_output: int) -> dict:
+        return self._send("model", {"task": task, "requestKey": request_key, "alias": alias,
+                                    "prompt": prompt, "maxOutput": max_output})
+
+    def model_status(self, task: str, request_key: str) -> dict:
+        return self._send("model/status", {"task": task, "requestKey": request_key})
+
     def reconcile(self, request_key: str) -> dict:
         return self._send("reconcile", {"requestKey": request_key})

@@ -6,6 +6,7 @@ const allowed = {
     "OIDC_SECRET",
     "AGENT_KEYS",
     "AI_KEY",
+    "MODEL_PROVIDERS",
     "EVENT_WEBHOOK",
   ],
   gateway: ["RUNTIME_SECRET", "GATEWAY_TOKEN", "CONNECTOR_TOKEN"],

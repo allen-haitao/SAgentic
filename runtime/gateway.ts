@@ -1,3 +1,4 @@
+import { modelInput, statusInput } from "../server/modelGateway";
 import { z } from "zod";
 import { envelope, sign, post } from "../scripts/client";
 import { ensure } from "../server/engine";
@@ -60,11 +61,27 @@ export function gateway(input: z.input<typeof gatewayConfig>) {
       digest: a.digest,
     });
   }
+  function modelRequest(op: string, input: object) {
+    return post(
+      c.guard,
+      envelope(c.runtime, op, {
+        ...input,
+        deployment: c.deployment,
+        manifest: c.manifest,
+        subject: c.subject,
+        tenant: c.tenant,
+      }),
+      c.key,
+    );
+  }
   return service(c.token, {
     "/v1/grant": async (raw) => {
       const g = grant.parse(raw);
       return forward("grants", grantBody(c, g), { grant: g });
     },
+    "/v1/model": (raw) => modelRequest("model-call", modelInput.parse(raw)),
+    "/v1/model/status": (raw) =>
+      modelRequest("model-status", statusInput.parse(raw)),
     "/v1/execute": execute,
     "/v1/reconcile": async (raw) => {
       const input = z

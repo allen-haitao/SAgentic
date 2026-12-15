@@ -1,5 +1,17 @@
 # Agent Guard · 验收记录
 
+## Phase 7 模型安全网关
+
+2026-12-16 在 Linux、Node.js 24、PostgreSQL 17.12 和 Chromium 环境验证。类型检查及 Next.js 生产构建通过。下表包含此前阶段的回归用例。
+
+| 套件 | 通过 | 新增覆盖 |
+|---|---:|---|
+| npm test | 33 | 三种上游格式、越权与错误计量、并发预留、同键重放、路由变更、在途撤权和内容保护 |
+| PostgreSQL 17 | 3 | TypeScript SDK 经独立运行网关、签名请求和控制面访问本地 HTTPS 模型，验证状态查询、重复请求、日限额和内部操作隔离 |
+| Playwright | 5 | 管理员配置、独立审批、模拟任务与模型调用、停用、窄屏检查 |
+
+合计 41 项通过。OpenAI 兼容格式完成本地 HTTPS 跨进程验证，Anthropic 和 Gemini 使用模拟响应验证。未使用真实模型账号或企业数据。真实计费、分词上界和数据合规需单独验收。参见[模型网关接入指南](MODEL_GATEWAY.md)。
+
 ## Phase 5 与 Phase 6
 
 [GitHub Actions 验收运行](https://github.com/allen-haitao/SAgentic/actions/runs/49502261791) 在 Node.js 24 下完成类型检查、生产构建及以下验收。

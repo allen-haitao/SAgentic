@@ -54,6 +54,39 @@ test(
       { cert: await readFile(cert), key: await readFile(key) },
       async (req, res) => {
         res.setHeader("Content-Type", "application/json");
+        if (
+          req.url === "/v1/chat/completions" &&
+          req.headers.authorization === "Bearer mock-provider-key"
+        ) {
+          let body = "";
+          for await (const part of req) body += part;
+          const input = JSON.parse(body);
+          if (
+            input.model !== "test-model" ||
+            input.messages[0].content !== "test-private-input"
+          ) {
+            res.statusCode = 400;
+            return res.end();
+          }
+          return res.end(
+            JSON.stringify({
+              choices: [
+                {
+                  finish_reason: "stop",
+                  message: {
+                    role: "assistant",
+                    content: "test-private-output",
+                  },
+                },
+              ],
+              usage: {
+                prompt_tokens: 7,
+                completion_tokens: 3,
+                total_tokens: 10,
+              },
+            }),
+          );
+        }
         if (req.url === "/keys")
           return res.end(
             JSON.stringify({ keys: [{ ...jwk, kid: "test", alg: "RS256" }] }),
@@ -94,7 +127,7 @@ test(
     issuer = "https://127.0.0.1:" + (idp.address() as { port: number }).port;
     const origin = "https://guard.example.invalid",
       signing = randomUUID();
-    async function instance(identities: object[] = []) {
+    async function instance(identities: object[] = [], models: object[] = []) {
       const s = tcp().listen(0, "127.0.0.1");
       await once(s, "listening");
       const port = (s.address() as { port: number }).port;
@@ -109,6 +142,7 @@ test(
             PATH: process.env.PATH,
             NODE_ENV: "production",
             AGENT_KEYS: JSON.stringify(identities),
+            MODEL_PROVIDERS: JSON.stringify(models),
             GUARD_ENTERPRISE: "1",
             NODE_EXTRA_CA_CERTS: cert,
             PUBLIC_ORIGIN: origin,
@@ -213,7 +247,7 @@ test(
     );
     await login(403);
     await t.test("PostgreSQL · 网关和连接器跨进程执行与核对", (ctx) =>
-      verifyRuntime(ctx, database, dir, instance),
+      verifyRuntime(ctx, database, dir, instance, issuer),
     );
   },
 );

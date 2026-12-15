@@ -28,6 +28,8 @@ import {
   verify,
   directory,
 } from "./auth";
+import { providers, target } from "./providers";
+import { available, proposal, invoke, modelStatus } from "./modelGateway";
 import { assist } from "./assist";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 const env = process.env;
@@ -35,6 +37,7 @@ const db = new Store(
   process.env.GUARD_TEST_MEMORY === "1" && demo ? "memory://" : undefined,
 );
 const iam = directory(db);
+let models: ReturnType<typeof providers> = [];
 const signKey = env.SIGNING_KEY || randomUUID();
 const signed = (value: any) =>
   createHmac("sha256", signKey).update(canonical(value)).digest("hex");
@@ -140,7 +143,16 @@ class Api {
   @Get("v1/state") async state(@Req() req: Request) {
     const who = await current(iam, req);
     ensure(who, "请登录", 401);
-    return db.read(who.scope);
+    const state = await db.read(who.scope);
+    return {
+      ...state,
+      modelTargets: state.deployments.flatMap((d) =>
+        available(models, who.scope, d.id, demo).map((p) => ({
+          ...target(p),
+          deployment: d.id,
+        })),
+      ),
+    };
   }
   @Post("auth/login") auth(
     @Req() req: Request,
@@ -179,6 +191,23 @@ class Api {
             : "deployment"]: match[2],
       };
     }
+    if (op.startsWith("model-")) {
+      if (op === "model-call" || op === "model-status") {
+        ensure(machine && !demo, "仅限签名运行时", 403);
+        const result =
+          op === "model-status"
+            ? await modelStatus(db, a, b)
+            : await invoke(db, a, b, models, false);
+        return { result, signature: signed(result) };
+      }
+      ensure(
+        !machine &&
+          ["model-route", "model-approve", "model-pause"].includes(op),
+        "模型接口未开放",
+        403,
+      );
+      if (op === "model-route") b = proposal(a, b, models, demo);
+    }
     if (op === "export" || op === "assist") {
       ensure(!machine, "仅供授权人员使用", 403);
       const snap = await db.read(a.scope, true);
@@ -204,6 +233,20 @@ class Api {
         (x) => x.id === b.deployment,
       );
       ensure(d, "部署不存在", 404);
+      if (op === "model-call") {
+        const result = await invoke(
+          db,
+          {
+            ...actor("runtime", "demo-runtime"),
+            bound: d.id,
+            work: d.manifests[0].workload,
+          },
+          b,
+          [],
+          true,
+        );
+        return { result };
+      }
       const role = (
         {
           proof: "collector",
@@ -241,6 +284,7 @@ class Api {
 class App {}
 async function main() {
   validate();
+  models = providers(env.MODEL_PROVIDERS, demo);
   if (demo)
     ensure(
       !env.EVENT_WEBHOOK && !env.AUDIT_BUCKET,

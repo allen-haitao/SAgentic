@@ -66,6 +66,29 @@ export class AgentGuard {
   grant(resource: string, ops: Operation[], limit = 1) {
     return this.send<Task>("grant", { resource, ops, limit });
   }
+  model(input: {
+    task: string;
+    requestKey: string;
+    alias: string;
+    prompt: string;
+    maxOutput: number;
+  }) {
+    return this.send<{
+      id: string;
+      alias: string;
+      text: string;
+      untrusted: true;
+      usage: { input: number; output: number };
+    }>("model", input);
+  }
+  modelStatus(task: string, requestKey: string) {
+    return this.send<{
+      id: string;
+      at: number;
+      state: "预留中" | "已结算" | "结果未知" | "已拦截";
+      charge: number;
+    }>("model/status", { task, requestKey });
+  }
   execute(command: Command) {
     return this.send<Result>("execute", command);
   }

@@ -1,3 +1,4 @@
+import { modelCommand } from "./modelGateway";
 import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
 import { mkdirSync, writeFileSync, unlinkSync, readFileSync } from "node:fs";
@@ -240,7 +241,7 @@ export class Store {
       if (prior) {
         ensure(prior.digest === digest, "幂等键已用于其他请求", 409);
         ensure(
-          !["reserve", "release-checks", "grants"].includes(op),
+          !["reserve", "release-checks", "grants", "model-hold"].includes(op),
           "授权请求不可重放，请先核对原结果",
           409,
         );
@@ -256,7 +257,9 @@ export class Store {
       let result: any, error: any;
       const previous = canonical(s);
       try {
-        result = run(s, a, op, b);
+        result = op.startsWith("model-")
+          ? modelCommand(s, a, op, b)
+          : run(s, a, op, b);
       } catch (e) {
         if (!(e instanceof Problem)) throw e;
         error = { message: e.message, status: e.status };

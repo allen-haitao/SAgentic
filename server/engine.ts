@@ -297,6 +297,11 @@ export function run(s: State, a: Actor, op: string, b: any): any {
     allow(a, "system");
     let changed = 0;
     for (const d of s.deployments) {
+      for (const call of d.modelCalls ?? [])
+        if (call.state === "预留中" && now - call.at > 120000) {
+          call.state = "结果未知";
+          changed++;
+        }
       if (d.retired) continue;
       for (const t of d.actions)
         if (t.status === "执行中" && now - (t.reserved || now) > 120000) {

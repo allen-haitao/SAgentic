@@ -60,7 +60,18 @@ import {
   type Manifest,
 } from "../server/model";
 import { ConfigForm, Form, team, type Field } from "./forms";
-type Data = State & { version: number; head: string; journal: any[] };
+type Data = State & {
+  modelTargets: Array<{
+    deployment: string;
+    id: string;
+    origin: string;
+    kind: string;
+    model: string;
+  }>;
+  version: number;
+  head: string;
+  journal: any[];
+};
 const pages = [
   "安全工作台",
   "部署清单",
@@ -823,6 +834,222 @@ export default function App() {
       { source: "教学", items: entries, digest: m.digest },
     );
   }
+  function models(dep: Deployment) {
+    const current = dep.manifests[0],
+      r = dep.modelRoute,
+      calls = dep.modelCalls ?? [];
+    const today = calls.filter(
+      (c) => Math.floor(c.at / 86400000) === Math.floor(Date.now() / 86400000),
+    );
+    const targets = data!.modelTargets.filter((p) => p.deployment === dep.id);
+    const stale = r?.manifest !== current.digest;
+    const ready =
+      r?.approvedBy && !r.pausedBy && !stale && status(dep) === "已生效";
+    const pending = calls.filter(
+      (c) => c.state === "结果未知" || c.state === "预留中",
+    ).length;
+    const matched = targets.some(
+      (p) =>
+        p.id === r?.provider &&
+        p.kind === r.target.kind &&
+        p.origin === r.target.origin &&
+        p.model === r.target.model,
+    );
+    const task = dep.tasks.find(
+      (t) =>
+        t.by === "demo-runtime" &&
+        !t.revoked &&
+        t.until > Date.now() &&
+        t.digest === current.digest,
+    );
+    return (
+      <Panel
+        title="模型安全网关"
+        extra={
+          can("admin") &&
+          targets.length > 0 && (
+            <button
+              onClick={() =>
+                ask(
+                  "配置模型路由",
+                  [
+                    [
+                      "provider",
+                      "模型目标",
+                      targets.map((p) => p.id),
+                      r?.provider,
+                    ],
+                    [
+                      "dailyCalls",
+                      "每日调用次数",
+                      "number",
+                      String(r?.dailyCalls ?? 50),
+                    ],
+                    [
+                      "dailyTokens",
+                      "每日 Token 预算",
+                      "number",
+                      String(r?.dailyTokens ?? 50000),
+                    ],
+                    [
+                      "maxBytes",
+                      "输入字节上限",
+                      "number",
+                      String(r?.maxBytes ?? 4096),
+                    ],
+                    [
+                      "maxOutput",
+                      "输出 Token 上限",
+                      "number",
+                      String(r?.maxOutput ?? 512),
+                    ],
+                  ],
+                  (v) =>
+                    send("model-route", {
+                      manifest: current.digest,
+                      provider: v.provider,
+                      dailyCalls: Number(v.dailyCalls),
+                      dailyTokens: Number(v.dailyTokens),
+                      maxBytes: Number(v.maxBytes),
+                      maxOutput: Number(v.maxOutput),
+                    }),
+                  "清单别名 " +
+                    current.model +
+                    "。提交后旧路由立即停用，须由安全评审员重新批准。",
+                )
+              }
+            >
+              配置模型路由
+            </button>
+          )
+        }
+      >
+        <p className="hint">
+          {demo
+            ? "离线演示仅使用合成数据，无外部调用。"
+            : !targets.length
+              ? "尚未为此部署配置模型目标。"
+              : "仅允许当前清单和有效任务调用。"}{" "}
+          当日额度按 UTC 计算，包含尚未结算的预留。
+        </p>
+        {targets.map((p) => (
+          <p key={p.id} style={{ overflowWrap: "anywhere" }}>
+            {p.id} ·{" "}
+            {demo ? "本地模拟" : p.kind + " · " + p.origin + " · " + p.model}
+          </p>
+        ))}
+        {r ? (
+          <>
+            <div className="between">
+              <b style={{ overflowWrap: "anywhere" }}>
+                {r.alias} → {r.provider}
+              </b>
+              <Tag
+                v={
+                  r.pausedBy
+                    ? "已停用"
+                    : stale || !matched
+                      ? "配置已变化"
+                      : !r.approvedBy
+                        ? "待审批"
+                        : ready
+                          ? "已生效"
+                          : "部署未生效"
+                }
+              />
+            </div>
+            <p>
+              今日调用 {today.length} / {r.dailyCalls} 次 · 已占用{" "}
+              {today.reduce((n, c) => n + c.charge, 0)} / {r.dailyTokens} Token
+              · 待核对 {pending} 笔
+            </p>
+            <p>
+              单次输入 ≤ {r.maxBytes} 字节 · 输出 ≤ {r.maxOutput} Token · 提交人{" "}
+              {r.author} {r.approvedBy && " · 审批人 " + r.approvedBy}
+            </p>
+            <details>
+              <summary>审批范围与摘要</summary>
+              <p style={{ overflowWrap: "anywhere" }}>
+                {r.target.kind} · {r.target.origin} · {r.target.model}
+                <br />
+                清单 {r.manifest}
+                <br />
+                路由 {r.digest}
+              </p>
+            </details>
+            {!r.pausedBy && (
+              <>
+                {!stale && matched && !r.approvedBy && can("reviewer") && (
+                  <button
+                    className="primary"
+                    onClick={() =>
+                      confirm(
+                        "批准模型路由",
+                        r.alias +
+                          " → " +
+                          r.target.origin +
+                          " / " +
+                          r.target.model +
+                          "，每日 " +
+                          r.dailyCalls +
+                          " 次，" +
+                          r.dailyTokens +
+                          " Token。",
+                        "model-approve",
+                        { digest: r.digest },
+                      )
+                    }
+                  >
+                    批准模型路由
+                  </button>
+                )}
+                {can("admin", "reviewer", "responder") && (
+                  <button
+                    onClick={() =>
+                      confirm(
+                        "停用模型路由",
+                        "立即拒绝新调用，已发出的请求仍可能计费。",
+                        "model-pause",
+                        { digest: r.digest },
+                      )
+                    }
+                  >
+                    停用路由
+                  </button>
+                )}
+                {demo && ready && task && can("engineer") && (
+                  <button
+                    onClick={() =>
+                      send("demo/model-call", {
+                        manifest: current.digest,
+                        tenant: task.tenant,
+                        subject: task.subject,
+                        task: task.id,
+                        alias: r.alias,
+                        prompt: "test",
+                        maxOutput: Math.min(r.maxOutput, 16),
+                        requestKey: uid(),
+                      })
+                    }
+                  >
+                    模拟模型调用
+                  </button>
+                )}
+              </>
+            )}
+          </>
+        ) : (
+          <p className="empty">尚未配置路由 · {current.model}</p>
+        )}
+        {calls.slice(0, 5).map((c) => (
+          <p key={c.id} style={{ overflowWrap: "anywhere" }}>
+            {new Date(c.at).toLocaleString()} · {c.task} · {c.state} ·{" "}
+            {c.charge} Token · {c.id}
+          </p>
+        ))}
+      </Panel>
+    );
+  }
   function detail() {
     if (!d)
       return (
@@ -1287,6 +1514,7 @@ export default function App() {
     if (tab === 6)
       return (
         <>
+          {models(d)}
           <Panel
             title="运行任务"
             extra={

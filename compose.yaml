@@ -37,6 +37,7 @@ services:
       OIDC_SECRET: ${OIDC_SECRET}
       GUARD_MEMBERS: ${GUARD_MEMBERS:?set GUARD_MEMBERS}
       AGENT_KEYS: ${AGENT_KEYS:-[]}
+      MODEL_PROVIDERS: ${MODEL_PROVIDERS:-[]}
       AI_URL: ${AI_URL:-}
       AI_KEY: ${AI_KEY:-}
       AI_MODEL: ${AI_MODEL:-}

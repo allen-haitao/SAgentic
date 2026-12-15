@@ -161,6 +161,9 @@ export type RecordItem = {
   digest: string;
 };
 export type Deployment = {
+  modelRouteHistory?: import("./modelGateway").Route[];
+  modelRoute?: import("./modelGateway").Route;
+  modelCalls?: import("./modelGateway").Call[];
   id: string;
   name: string;
   owner: string;

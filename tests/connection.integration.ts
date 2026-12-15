@@ -1,3 +1,6 @@
+import { proposal } from "../server/modelGateway";
+import type { Provider } from "../server/providers";
+import { post, envelope } from "../scripts/client";
 import type { TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -15,20 +18,26 @@ export async function verifyRuntime(
   t: TestContext,
   database: string,
   dir: string,
-  instance: (identities: object[]) => Promise<string>,
+  instance: (identities: object[], models: object[]) => Promise<string>,
+  origin: string,
 ) {
   const db = await new Store(database, false).init();
   t.after(() => db.close());
   const scope = "ci/support";
   const config = baseConfig();
-  await db.execute(actor("engineer", "eng", scope), randomUUID(), "deployments", {
-    config,
-    name: "Agent",
-    template: "support",
-    owner: "release",
-    tech: "eng",
-    response: "soc",
-  });
+  await db.execute(
+    actor("engineer", "eng", scope),
+    randomUUID(),
+    "deployments",
+    {
+      config,
+      name: "Agent",
+      template: "support",
+      owner: "release",
+      tech: "eng",
+      response: "soc",
+    },
+  );
   const d = (await db.read(scope)).deployments[0];
   const deployment = d.id;
   const digest = d.manifests[0].digest;
@@ -67,10 +76,22 @@ export async function verifyRuntime(
   const runtime = randomUUID(),
     observer = randomUUID(),
     token = randomUUID();
-  const guard = await instance([
-    { ...who("runtime"), secret: runtime },
-    { ...who("observer"), secret: observer },
-  ]);
+  const provider: Provider = {
+    id: "local",
+    scope,
+    deployment,
+    kind: "openai",
+    origin,
+    model: "test-model",
+    key: "mock-provider-key",
+  };
+  const guard = await instance(
+    [
+      { ...who("runtime"), secret: runtime },
+      { ...who("observer"), secret: observer },
+    ],
+    [provider],
+  );
   const ticket = join(dir, "ticket.json");
   const effects = join(dir, "effects");
   const resource = "T1",
@@ -119,7 +140,11 @@ export async function verifyRuntime(
     });
     for (let i = 0; i < 100; i++) {
       if (child.exitCode !== null) throw Error(mode + " stopped");
-      if (await fetch(url).then((r) => r.status === 401).catch(() => false))
+      if (
+        await fetch(url)
+          .then((r) => r.status === 401)
+          .catch(() => false)
+      )
         return url;
       await delay(100);
     }
@@ -138,6 +163,58 @@ export async function verifyRuntime(
   });
   const api = new AgentGuard(gateway, token);
   const task = await api.grant(resource, ["draft.create"], 2);
+  await t.test("模型网关 · SDK、签名运行时、HTTPS 与数据库结算", async () => {
+    const body = {
+      task: task.id,
+      requestKey: randomUUID(),
+      alias: config.model,
+      prompt: "test-private-input",
+      maxOutput: 32,
+    };
+    await assert.rejects(api.model(body));
+    const route = await command(
+      "admin",
+      "model-route",
+      proposal(
+        who("admin"),
+        {
+          deployment,
+          manifest: digest,
+          provider: provider.id,
+          dailyCalls: 1,
+          dailyTokens: 500,
+          maxBytes: 100,
+          maxOutput: 32,
+        },
+        [provider],
+        false,
+      ),
+    );
+    await command("reviewer", "model-approve", { digest: route.id });
+    for (const op of ["model-hold", "model-close"])
+      await assert.rejects(
+        post(guard, envelope("runtime", op, { deployment }), runtime),
+        /模型接口未开放/,
+      );
+    const result = await api.model(body);
+    const status = await api.modelStatus(task.id, body.requestKey);
+    assert.equal(status.id, result.id);
+    assert.equal(status.state, "已结算");
+    assert.ok(!("text" in status));
+    await assert.rejects(api.modelStatus("wrong-task", body.requestKey), /403/);
+    assert.equal(result.untrusted, true);
+    assert.equal(result.text, "test-private-output");
+    assert.deepEqual(result.usage, { input: 7, output: 3 });
+    await assert.rejects(api.model(body));
+    await assert.rejects(
+      api.model({ ...body, requestKey: randomUUID() }),
+      /429/,
+    );
+    const snapshot = await db.read(scope, true);
+    assert.equal(snapshot.deployments[0].modelCalls?.[0].charge, 10);
+    for (const raw of [body.prompt, result.text, provider.key])
+      assert.ok(!JSON.stringify(snapshot).includes(raw));
+  });
   const draft = {
     task: task.id,
     resource,

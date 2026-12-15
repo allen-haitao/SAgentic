@@ -1,5 +1,5 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { canonical } from "../server/engine";
+import { canonical, Problem } from "../server/engine";
 export interface Envelope {
   time: number;
   source: string;
@@ -64,6 +64,7 @@ export async function relay(
     body: JSON.stringify(e.body),
   });
   const payload = await res.json();
-  if (!res.ok) throw Error(payload.message || String(res.status));
+  if (!res.ok)
+    throw new Problem(payload.message || String(res.status), res.status);
   return payload.result;
 }
