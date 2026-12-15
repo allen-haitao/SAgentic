@@ -7,7 +7,8 @@
   },
   "scripts": {
     "build": "next build --webpack",
-    "start": "node --import tsx server/main.ts",
+    "start": "node --import tsx server/boot.ts",
+    "migrate": "node --import tsx server/boot.ts migrate",
     "dev": "npm run build && npm start",
     "check": "tsc --noEmit",
     "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts",

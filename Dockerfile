@@ -14,4 +14,4 @@ COPY --from=builder /srv/guard/server ./server
 COPY package.json tsconfig.json ./
 USER node
 EXPOSE 4317
-CMD ["node","--import","tsx","server/main.ts"]
+CMD ["node","--import","tsx","server/boot.ts"]

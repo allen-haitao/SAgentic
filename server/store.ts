@@ -11,7 +11,7 @@ import {
 } from "./model";
 import { randomUUID } from "node:crypto";
 export const demo = !process.env.GUARD_ENTERPRISE;
-type Query = (sql: string, params?: any[]) => Promise<{ rows: any[] }>;
+import { migrate, type Query } from "./migrations";
 export const actor = (
   role: Actor["role"],
   id: string = role,
@@ -115,11 +115,6 @@ export function seed() {
   s.deployments.reverse();
   return s;
 }
-const schema = [
-  "CREATE TABLE IF NOT EXISTS projects(scope text primary key, version integer not null, state jsonb not null, head text not null)",
-  "CREATE TABLE IF NOT EXISTS journal(scope text not null, seq integer not null, event jsonb not null, chain text not null, sent boolean default false, primary key(scope,seq))",
-  "CREATE TABLE IF NOT EXISTS requests(scope text not null, actor text not null, key text not null, digest text not null, response jsonb not null, primary key(scope,actor,key))",
-];
 export class Store {
   pool?: Pool;
   embedded?: PGlite;
@@ -169,17 +164,7 @@ export class Store {
         ).rows[0];
         ensure(!user.rolsuper && !user.rolbypassrls, "应用账户不能绕过 RLS");
       }
-      for (const sql of schema) await q(sql);
-      for (const table of ["projects", "journal", "requests"]) {
-        await q("ALTER TABLE " + table + " ENABLE ROW LEVEL SECURITY");
-        await q("ALTER TABLE " + table + " FORCE ROW LEVEL SECURITY");
-        await q("DROP POLICY IF EXISTS project_scope ON " + table);
-        await q(
-          "CREATE POLICY project_scope ON " +
-            table +
-            " USING (scope=current_setting('guard.scope',true)) WITH CHECK (scope=current_setting('guard.scope',true))",
-        );
-      }
+      await migrate(q);
     });
     return this;
   }

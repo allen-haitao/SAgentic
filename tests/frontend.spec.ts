@@ -20,3 +20,12 @@ for (const width of [1360, 390, 304])
       ),
     ).toBeTruthy();
   });
+test("管理员维护组映射",async({page})=>{
+ await page.goto("/");
+ await page.getByRole("button",{name:"系统管理员"}).click();
+ await page.getByText("治理中心",{exact:true}).first().click();
+ await page.getByLabel("OIDC 用户组").fill("AppSec-Team");
+ await page.getByLabel("映射角色").selectOption("reviewer");
+ await page.getByRole("button",{name:"保存映射"}).click();
+ await expect(page.getByText("AppSec-Team",{exact:true})).toBeVisible();
+});
