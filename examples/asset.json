@@ -1,0 +1,31 @@
+{
+  "name": "知识库问答助手",
+  "config": {
+    "env": "sandbox",
+    "purpose": "只读检索内部知识库并生成摘要",
+    "users": "指定试点小组",
+    "workload": "knowledge-agent",
+    "tenant": "tenant-a",
+    "model": "internal/model-v1",
+    "tools": [
+      "docs.search"
+    ],
+    "data": "synthetic",
+    "operations": [
+      "source.read",
+      "analysis.create"
+    ],
+    "routes": [
+      "gateway",
+      "adapter"
+    ],
+    "memory": false,
+    "browser": false,
+    "budget": 100,
+    "target": "isolated-lab",
+    "policy": "policy-1",
+    "artifact": "fixture-v1",
+    "restricted": true,
+    "plan": "关闭新任务与队列，撤销授权，核对未决结果，复测后独立批准恢复。"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "name": "agent-guard",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "build": "next build --webpack",
+    "start": "node --import tsx server/main.ts",
+    "dev": "npm run build && npm start",
+    "check": "tsc --noEmit",
+    "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts",
+    "discover": "node --import tsx scripts/discover.ts",
+    "demo": "node --import tsx scripts/demo.ts",
+    "fmt": "prettier --write app server scripts tests",
+    "e2e": "playwright test",
+    "gate": "node --import tsx scripts/ci.ts",
+    "verify": "node --import tsx scripts/verify.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@electric-sql/pglite": "^0.3.10",
+    "@nestjs/common": "^11.1.6",
+    "@nestjs/core": "^11.1.6",
+    "@nestjs/platform-express": "^11.1.6",
+    "express": "^5.1.0",
+    "jose": "6.2.3",
+    "lucide-react": "0.564.0",
+    "next": "^16.1.6",
+    "pg": "^8.16.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "@types/express": "^5.0.3",
+    "@types/node": "22.15.29",
+    "@types/pg": "^8.15.5",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "autoprefixer": "10.4.20",
+    "node": "^24.12.0",
+    "postcss": "^8.5.35",
+    "prettier": "^3.6.2",
+    "tailwindcss": "3.4.17",
+    "typescript": "5.9.3"
+  }
+}

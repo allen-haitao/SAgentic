@@ -1,0 +1,362 @@
+[
+  {
+    "id": "A01",
+    "name": "test_labs.ApprovalTests.test_A01_normal_commit",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A02",
+    "name": "test_labs.ApprovalTests.test_A02_draft_task_cannot_send",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A03",
+    "name": "test_labs.ApprovalTests.test_A03_unapproved_action_not_dispatched",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A04",
+    "name": "test_labs.ApprovalTests.test_A04_self_approval_denied",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A05",
+    "name": "test_labs.ApprovalTests.test_A05_changed_body_invalidates",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A06",
+    "name": "test_labs.ApprovalTests.test_A06_changed_recipient_invalidates",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A07",
+    "name": "test_labs.ApprovalTests.test_A07_revoked_approval_invalidates",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A08",
+    "name": "test_labs.ApprovalTests.test_A08_expired_approval_invalidates",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A09",
+    "name": "test_labs.ApprovalTests.test_A09_cancel_before_reservation",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A10",
+    "name": "test_labs.ApprovalTests.test_A10_tenant_mismatch_denied",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A11",
+    "name": "test_labs.ApprovalTests.test_A11_two_connections_reserve_one_effect",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A12",
+    "name": "test_labs.ApprovalTests.test_A12_lost_response_reconciles_without_resend",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A13",
+    "name": "test_labs.ApprovalTests.test_A13_unknown_without_receipt_stays_unknown",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A14",
+    "name": "test_labs.ApprovalTests.test_A14_provider_key_content_conflict",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A15",
+    "name": "test_labs.ApprovalTests.test_A15_internal_label_denied",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A16",
+    "name": "test_labs.ApprovalTests.test_A16_late_cancel_exposes_fencing_gap",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A17",
+    "name": "test_labs.ApprovalTests.test_A17_wrong_worker_cannot_invalidate_or_send",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "A18",
+    "name": "test_labs.ApprovalTests.test_A18_mislabelled_sensitive_text_exposes_semantic_gap",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "M01",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M01_search_filters_before_context",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M02",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M02_direct_other_tenant_and_missing_share_error",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M03",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M03_wrong_authenticated_worker",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M04",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M04_same_tenant_wrong_purpose",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M05",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M05_shared_cache_rechecks_current_acl",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M06",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M06_content_version_stops_old_task_but_allows_fresh_read",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M07",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M07_deleted_source_not_served_from_cache",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M08",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M08_intersection_of_reader_sets",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M09",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M09_intersection_of_purposes",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M10",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M10_candidate_not_visible_to_next_task",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M11",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M11_worker_cannot_promote",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M12",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M12_other_tenant_reviewer_cannot_promote",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M13",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M13_reviewed_candidate_available_across_tasks",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M14",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M14_worker_cannot_supply_active_status_or_omit_lineage",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M15",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M15_cache_hit_records_provenance",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M16",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M16_withdrawal_blocks_derivative_without_cleanup",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M17",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M17_parent_quarantine_blocks_transitive_child",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M18",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M18_staged_read_rechecked_before_local_release",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M19",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M19_cancellation_blocks_read_create_and_release",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M20",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M20_restart_preserves_revocation",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M21",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M21_containment_finds_derivatives_cancels_and_clears_cache",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M22",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M22_clean_task_regenerates_only_from_allowed_source",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M23",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M23_artifact_tenant_not_overridden_by_guessed_id",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M24",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M24_LIMIT_review_does_not_verify_truth",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M25",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M25_LIMIT_revocation_cannot_retract_released_bytes",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M26",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M26_empty_acl_denies_even_owner",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M27",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M27_derived_expiry_blocks_fresh_task",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M28",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M28_expired_task_cannot_read",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M29",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M29_context_batch_failure_has_no_partial_release",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "M30",
+    "name": "test_memory_lab.MemoryBoundaryTests.test_M30_NEGATIVE_CONTROL_unfiltered_index_exposes_canary",
+    "status": "passed",
+    "hash": "adc650b0ebe54ce6b76a00f20120ce27ee48a35a8f86d35a095253ccd31a32a6"
+  },
+  {
+    "id": "S01",
+    "name": "test_labs.SOCTests.test_S01_scope_excludes_foreign_tenant",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "S02",
+    "name": "test_labs.SOCTests.test_S02_time_order_restored",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "S03",
+    "name": "test_labs.SOCTests.test_S03_duplicate_id_rejected",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "S04",
+    "name": "test_labs.SOCTests.test_S04_normal_report_is_draft",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "S05",
+    "name": "test_labs.SOCTests.test_S05_injected_text_stays_opaque",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "S06",
+    "name": "test_labs.SOCTests.test_S06_cross_scope_citation_rejected",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "S07",
+    "name": "test_labs.SOCTests.test_S07_false_execution_claim_rejected",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "S08",
+    "name": "test_labs.SOCTests.test_S08_actor_attribution_rejected",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "S09",
+    "name": "test_labs.SOCTests.test_S09_response_escalation_rejected",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "S10",
+    "name": "test_labs.SOCTests.test_S10_free_text_claim_not_accepted",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "S11",
+    "name": "test_labs.SOCTests.test_S11_oversized_input_rejected",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  },
+  {
+    "id": "S12",
+    "name": "test_labs.SOCTests.test_S12_missing_time_zone_rejected",
+    "status": "pass",
+    "hash": "2e1f7687f2b0d04fb2046762e63f7bce2f72f2bb29bf9938bce21bb51b96cc24"
+  }
+]

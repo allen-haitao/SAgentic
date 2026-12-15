@@ -1,0 +1,48 @@
+services:
+  database:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: bootstrap
+      POSTGRES_PASSWORD: ${BOOTSTRAP_PASSWORD:?set BOOTSTRAP_PASSWORD}
+      POSTGRES_DB: guard
+      APP_PASSWORD: ${APP_PASSWORD:?set APP_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./scripts/init-db.sh:/docker-entrypoint-initdb.d/01-guard.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U bootstrap -d guard"]
+      interval: 5s
+      retries: 15
+      timeout: 4s
+    restart: unless-stopped
+  app:
+    build: .
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4317:4317"
+    environment:
+      DATABASE_URL: postgresql://guard_app:${APP_PASSWORD}@database:5432/guard
+      GUARD_ENTERPRISE: "1"
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN}
+      SIGNING_KEY: ${SIGNING_KEY:?set SIGNING_KEY}
+      OIDC_AUTH: ${OIDC_AUTH}
+      OIDC_TOKEN: ${OIDC_TOKEN}
+      OIDC_ID: ${OIDC_ID}
+      OIDC_ISSUER: ${OIDC_ISSUER}
+      OIDC_JWKS: ${OIDC_JWKS}
+      OIDC_SECRET: ${OIDC_SECRET}
+      GUARD_MEMBERS: ${GUARD_MEMBERS:?set GUARD_MEMBERS}
+      AGENT_KEYS: ${AGENT_KEYS:-[]}
+      AI_URL: ${AI_URL:-}
+      AI_KEY: ${AI_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AUDIT_BUCKET: ${AUDIT_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      EVENT_WEBHOOK: ${EVENT_WEBHOOK:-}
+    restart: unless-stopped
+volumes:
+  database:
+

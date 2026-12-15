@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v password="$APP_PASSWORD" <<'SQL'
+CREATE ROLE guard_app LOGIN PASSWORD :'password' NOSUPERUSER NOBYPASSRLS;
+GRANT CONNECT ON DATABASE guard TO guard_app;
+GRANT USAGE, CREATE ON SCHEMA public TO guard_app;
+SQL
+
