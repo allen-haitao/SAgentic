@@ -3,18 +3,6 @@ on: [pull_request, push]
 permissions:
   contents: read
 jobs:
-  formatting:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm ci --ignore-scripts --no-audit
-      - name: Review formatting changes
-        run: |
-          npx --no-install prettier --write server/{auth,boot,engine,identity,main,migrations,secrets,store}.ts app/{page,identity}.tsx runtime/*.ts sdk/client.ts scripts/client.ts tests/{identity.test,runtime.test,enterprise.integration,frontend.spec}.ts
-          git diff --no-color --no-ext-diff -- '*.ts' '*.tsx'
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 18
@@ -39,6 +27,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npx --no-install prettier --check server/{auth,boot,engine,identity,main,migrations,secrets,store}.ts app/{page,identity}.tsx runtime/*.ts sdk/client.ts scripts/client.ts tests/{identity.test,runtime.test,enterprise.integration,frontend.spec}.ts
       - run: npm run check
       - run: npm test
       - name: Check enterprise identity against PostgreSQL

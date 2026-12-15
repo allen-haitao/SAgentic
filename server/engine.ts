@@ -620,7 +620,8 @@ export function run(s: State, a: Actor, op: string, b: any): any {
     allow(a, "responder", "runtime", "engineer");
     const t = d.tasks.find((v) => v.id === b.task);
     ensure(t, "任务不存在", 404);
-    if (a.role === "runtime") ensure(t.worker === a.work && t.by===a.id, "身份不符", 403);
+    if (a.role === "runtime")
+      ensure(t.worker === a.work && t.by === a.id, "身份不符", 403);
     const ids = new Set([t.id]);
     for (const v of [...d.tasks].reverse())
       if (v.parent && ids.has(v.parent)) ids.add(v.id);
@@ -711,9 +712,9 @@ export function run(s: State, a: Actor, op: string, b: any): any {
     ensure(t, "任务不存在", 404);
     assertLive(t);
     ensure(
-      (b.subject===undefined||b.subject===t.subject) &&
-      (b.manifest===undefined||b.manifest===m.digest) &&
-      t.ops.includes(input.op) &&
+      (b.subject === undefined || b.subject === t.subject) &&
+        (b.manifest === undefined || b.manifest === m.digest) &&
+        t.ops.includes(input.op) &&
         input.target === t.resource &&
         m.routes.includes(input.route) &&
         input.cost <= t.limit,
@@ -738,12 +739,22 @@ export function run(s: State, a: Actor, op: string, b: any): any {
     d.actions.unshift(action);
     return action;
   }
-  if(op==="receipt-check"){
-    allow(a,"observer");
-    const x=d.actions.find(v=>v.requestKey===b.requestKey);
-    const t=x&&d.tasks.find(v=>v.id===x.task);
-    ensure(x&&t&&t.subject===b.subject&&t.tenant===b.tenant&&t.by===b.runtime&&t.digest===b.manifest&&x.reserved,"没有匹配的预留记录",404);
-    return {action:x.id,digest:x.digest,status:x.status,ref:x.receipt};
+  if (op === "receipt-check") {
+    allow(a, "observer");
+    const x = d.actions.find((v) => v.requestKey === b.requestKey);
+    const t = x && d.tasks.find((v) => v.id === x.task);
+    ensure(
+      x &&
+        t &&
+        t.subject === b.subject &&
+        t.tenant === b.tenant &&
+        t.by === b.runtime &&
+        t.digest === b.manifest &&
+        x.reserved,
+      "没有匹配的预留记录",
+      404,
+    );
+    return { action: x.id, digest: x.digest, status: x.status, ref: x.receipt };
   }
   if (["approve", "reserve", "outcomes"].includes(op)) {
     const x = d.actions.find((v) => v.id === b.action);
@@ -816,14 +827,24 @@ export function run(s: State, a: Actor, op: string, b: any): any {
       node = d.tasks.find((q) => q.id === parentId);
     }
     if (b.context) {
-      ensure(b.context.subject===t.subject&&b.context.tenant===t.tenant&&b.context.manifest===t.digest&&b.context.op===x.op&&b.context.requestKey===x.requestKey&&b.context.task===t.id&&b.context.cost===x.cost,"执行上下文不匹配",403);
+      ensure(
+        b.context.subject === t.subject &&
+          b.context.tenant === t.tenant &&
+          b.context.manifest === t.digest &&
+          b.context.op === x.op &&
+          b.context.requestKey === x.requestKey &&
+          b.context.task === t.id &&
+          b.context.cost === x.cost,
+        "执行上下文不匹配",
+        403,
+      );
     }
     x.status = "执行中";
     x.reserved = now;
     return {
       allow: true,
       id: x.id,
-      until: Math.min(x.until,now+15000),
+      until: Math.min(x.until, now + 15000),
       requestKey: x.requestKey,
       digest: x.digest,
     };

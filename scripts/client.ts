@@ -30,11 +30,23 @@ export async function post(
   if (!/^https:\/\//.test(base) && !base.startsWith("http://127.0.0.1:"))
     throw Error("Only HTTPS or local test URLs allowed");
   if (secret.length < 32) throw Error("Service secret is missing or too short");
-  return relay(base,e,sign(secret,e),attest);
+  return relay(base, e, sign(secret, e), attest);
 }
-export async function relay(base:string,e:Envelope,signature:string,attest?:{id:string;mac:string}){
-  const url=new URL(base);
-  if(url.origin!==base||!(url.protocol==="https:"||(url.protocol==="http:"&&url.hostname==="127.0.0.1")))throw Error("Unsafe control URL");
+export async function relay(
+  base: string,
+  e: Envelope,
+  signature: string,
+  attest?: { id: string; mac: string },
+) {
+  const url = new URL(base);
+  if (
+    url.origin !== base ||
+    !(
+      url.protocol === "https:" ||
+      (url.protocol === "http:" && url.hostname === "127.0.0.1")
+    )
+  )
+    throw Error("Unsafe control URL");
   const res = await fetch(base + e.path, {
     method: "POST",
     redirect: "error",

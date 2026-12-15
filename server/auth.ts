@@ -70,8 +70,19 @@ export function validate() {
       );
   }
 }
-export function directory(db:import("./store").Store){
-  return new Identity(db,demo?human.map(r=>actor(r)):people,machines.map(k=>k.id),scopes,JSON.stringify([env.OIDC_ISSUER,env.OIDC_ID,env.OIDC_GROUP_CLAIM,origin]));
+export function directory(db: import("./store").Store) {
+  return new Identity(
+    db,
+    demo ? human.map((r) => actor(r)) : people,
+    machines.map((k) => k.id),
+    scopes,
+    JSON.stringify([
+      env.OIDC_ISSUER,
+      env.OIDC_ID,
+      env.OIDC_GROUP_CLAIM,
+      origin,
+    ]),
+  );
 }
 const rand = () => randomBytes(32).toString("base64url");
 const opts = {
@@ -85,18 +96,23 @@ const cookie = (req: Request, key: string) =>
     ?.split("; ")
     .find((v) => v.startsWith(key + "="))
     ?.slice(key.length + 1) || "";
-export async function demoLogin(i:Identity,req:Request,res:Response){
-  ensure(demo && human.includes(req.body?.role),"不允许演示登录",403);
-  const {key}=await i.login(req.body.role,[],Date.now()+3600000,cookie(req,"guard_session"));
-  res.cookie("guard_session",key,{...opts,maxAge:3600000});
-  return {ok:true};
+export async function demoLogin(i: Identity, req: Request, res: Response) {
+  ensure(demo && human.includes(req.body?.role), "不允许演示登录", 403);
+  const { key } = await i.login(
+    req.body.role,
+    [],
+    Date.now() + 3600000,
+    cookie(req, "guard_session"),
+  );
+  res.cookie("guard_session", key, { ...opts, maxAge: 3600000 });
+  return { ok: true };
 }
-export function current(i:Identity,req:Request){
-  return i.current(cookie(req,"guard_session"));
+export function current(i: Identity, req: Request) {
+  return i.current(cookie(req, "guard_session"));
 }
-export async function logout(i:Identity,req:Request,res:Response){
-  await i.logout(cookie(req,"guard_session"));
-  res.clearCookie("guard_session",opts);
+export async function logout(i: Identity, req: Request, res: Response) {
+  await i.logout(cookie(req, "guard_session"));
+  res.clearCookie("guard_session", opts);
 }
 export function verify(req: Request) {
   const clock = Number(req.header("x-time")),
@@ -168,16 +184,17 @@ export function verify(req: Request) {
   return a;
 }
 const cb = origin + "/api/auth/callback";
-export async function signIn(i:Identity,res: Response) {
+export async function signIn(i: Identity, res: Response) {
   ensure(!demo, "请使用本地登录");
-  const verifier=rand(),nonce=rand();
-  const state=await i.flow({nonce,verifier});
+  const verifier = rand(),
+    nonce = rand();
+  const state = await i.flow({ nonce, verifier });
   res.cookie("guard_state", state, { ...opts, maxAge: 300000 });
   const params = new URLSearchParams({
     response_type: "code",
     client_id: env.OIDC_ID!,
     redirect_uri: cb,
-    scope: ["openid",env.OIDC_SCOPES].filter(Boolean).join(" "),
+    scope: ["openid", env.OIDC_SCOPES].filter(Boolean).join(" "),
     state,
     nonce,
     code_challenge: createHash("sha256").update(verifier).digest("base64url"),
@@ -185,12 +202,19 @@ export async function signIn(i:Identity,res: Response) {
   });
   res.redirect(env.OIDC_AUTH + "?" + params);
 }
-export async function callback(i:Identity,req: Request, res: Response) {
-  const state=cookie(req,"guard_state");
-  ensure(!demo&&state&&state===req.query.state&&typeof req.query.code==="string","登录校验失败",401);
-  const f=await i.consume(state);
-  res.clearCookie("guard_state",opts);
-  ensure(f,"登录请求过期",401);
+export async function callback(i: Identity, req: Request, res: Response) {
+  const state = cookie(req, "guard_state");
+  ensure(
+    !demo &&
+      state &&
+      state === req.query.state &&
+      typeof req.query.code === "string",
+    "登录校验失败",
+    401,
+  );
+  const f = await i.consume(state);
+  res.clearCookie("guard_state", opts);
+  ensure(f, "登录请求过期", 401);
   const resp = await fetch(env.OIDC_TOKEN!, {
     method: "POST",
     redirect: "error",
@@ -217,16 +241,26 @@ export async function callback(i:Identity,req: Request, res: Response) {
     },
   );
   ensure(
-      p.sub && p.exp &&
+    p.sub &&
+      p.exp &&
       p.nonce === f.nonce &&
       (!p.azp || p.azp === env.OIDC_ID) &&
       (!Array.isArray(p.aud) || p.aud.length === 1 || p.azp === env.OIDC_ID),
     "用户未授权",
     403,
   );
-  const groups=p[env.OIDC_GROUP_CLAIM||"groups"]??[];
-  ensure(Array.isArray(groups)&&groups.every(v=>typeof v==="string"),"用户组格式无效",403);
-  const {key,until}=await i.login(p.sub,groups,p.exp*1000,cookie(req,"guard_session"));
-  res.cookie("guard_session",key,{...opts,maxAge:until-Date.now()});
+  const groups = p[env.OIDC_GROUP_CLAIM || "groups"] ?? [];
+  ensure(
+    Array.isArray(groups) && groups.every((v) => typeof v === "string"),
+    "用户组格式无效",
+    403,
+  );
+  const { key, until } = await i.login(
+    p.sub,
+    groups,
+    p.exp * 1000,
+    cookie(req, "guard_session"),
+  );
+  res.cookie("guard_session", key, { ...opts, maxAge: until - Date.now() });
   res.redirect("/");
 }

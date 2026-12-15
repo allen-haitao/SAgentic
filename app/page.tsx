@@ -1,5 +1,5 @@
 "use client";
-import {IdentityPanel} from "./identity";
+import { IdentityPanel } from "./identity";
 import labs from "../server/labs.json";
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -1615,7 +1615,11 @@ export default function App() {
     if (tab === 9)
       return (
         <>
-          {can("admin")&&<Panel title="身份与访问管理"><IdentityPanel key={me?.scope} api={api} names={names} /></Panel>}
+          {can("admin") && (
+            <Panel title="身份与访问管理">
+              <IdentityPanel key={me?.scope} api={api} names={names} />
+            </Panel>
+          )}
           <Panel
             title="项目策略"
             extra={

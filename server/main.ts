@@ -34,7 +34,7 @@ const env = process.env;
 const db = new Store(
   process.env.GUARD_TEST_MEMORY === "1" && demo ? "memory://" : undefined,
 );
-const iam=directory(db);
+const iam = directory(db);
 const signKey = env.SIGNING_KEY || randomUUID();
 const signed = (value: any) =>
   createHmac("sha256", signKey).update(canonical(value)).digest("hex");
@@ -102,34 +102,43 @@ const paths: Record<string, string> = {
 @Controller("api")
 class Api {
   @Get("auth/start") async login(@Res() res: Response) {
-    await signIn(iam,res);
+    await signIn(iam, res);
   }
   @Get("auth/callback") async callback(
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    await callback(iam,req,res);
+    await callback(iam, req, res);
   }
   @Get("health") health() {
     return { ok: Date.now() - lastTick < 125000 };
   }
-  @Get("identity") async identity(@Req() req:Request) {
-    const a=await current(iam,req);
-    ensure(a,"请登录",401);
-    return {...await iam.inspect(a),issuer:demo?"本地演示":env.OIDC_ISSUER,claim:env.OIDC_GROUP_CLAIM||"groups",callback:origin+"/api/auth/callback"};
+  @Get("identity") async identity(@Req() req: Request) {
+    const a = await current(iam, req);
+    ensure(a, "请登录", 401);
+    return {
+      ...(await iam.inspect(a)),
+      issuer: demo ? "本地演示" : env.OIDC_ISSUER,
+      claim: env.OIDC_GROUP_CLAIM || "groups",
+      callback: origin + "/api/auth/callback",
+    };
   }
-  @Post("identity") async manage(@Req() req:Request) {
-    ensure(!req.header("x-source")&&req.header("origin")===origin,"只允许同源管理操作",403);
-    const a=await current(iam,req);
-    ensure(a,"请登录",401);
-    await iam.change(a,req.body);
-    return {ok:true};
+  @Post("identity") async manage(@Req() req: Request) {
+    ensure(
+      !req.header("x-source") && req.header("origin") === origin,
+      "只允许同源管理操作",
+      403,
+    );
+    const a = await current(iam, req);
+    ensure(a, "请登录", 401);
+    await iam.change(a, req.body);
+    return { ok: true };
   }
   @Get("session") async session(@Req() req: Request) {
-    return { demo, user: await current(iam,req) || null };
+    return { demo, user: (await current(iam, req)) || null };
   }
   @Get("v1/state") async state(@Req() req: Request) {
-    const who = await current(iam,req);
+    const who = await current(iam, req);
     ensure(who, "请登录", 401);
     return db.read(who.scope);
   }
@@ -137,18 +146,18 @@ class Api {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return demoLogin(iam,req,res);
+    return demoLogin(iam, req, res);
   }
   @Post("auth/logout") async exit(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    await logout(iam,req,res);
+    await logout(iam, req, res);
     return { ok: true };
   }
   @Post("v1/*path") async handle(@Req() req: Request) {
     const machine = !!req.header("x-source");
-    let a = machine ? verify(req) : await current(iam,req);
+    let a = machine ? verify(req) : await current(iam, req);
     ensure(a, "需要登录", 401);
     const key = z.string().min(8).max(120).parse(req.header("idempotency-key"));
     let op = req.path.slice("/api/v1/".length),
@@ -285,7 +294,8 @@ async function main() {
       if (
         req.method === "POST" &&
         (!req.is("application/json") ||
-          ((req.path.startsWith("/api/auth/")||!req.header("x-source")) && req.header("origin") !== origin))
+          ((req.path.startsWith("/api/auth/") || !req.header("x-source")) &&
+            req.header("origin") !== origin))
       )
         return res.status(403).json({ message: "需要同源 JSON 请求" });
       const ip = req.ip || "local",
