@@ -639,7 +639,7 @@ export function run(s: State, a: Actor, op: string, b: any): any {
         403,
       );
       ensure(
-        t.worker === a.work || a.role === "reviewer",
+        (t.worker === a.work && t.by === a.id) || a.role === "reviewer",
         "工作负载不匹配",
         403,
       );
@@ -711,6 +711,8 @@ export function run(s: State, a: Actor, op: string, b: any): any {
     ensure(t, "任务不存在", 404);
     assertLive(t);
     ensure(
+      (b.subject===undefined||b.subject===t.subject) &&
+      (b.manifest===undefined||b.manifest===m.digest) &&
       t.ops.includes(input.op) &&
         input.target === t.resource &&
         m.routes.includes(input.route) &&
@@ -735,6 +737,13 @@ export function run(s: State, a: Actor, op: string, b: any): any {
     };
     d.actions.unshift(action);
     return action;
+  }
+  if(op==="receipt-check"){
+    allow(a,"observer");
+    const x=d.actions.find(v=>v.requestKey===b.requestKey);
+    const t=x&&d.tasks.find(v=>v.id===x.task);
+    ensure(x&&t&&t.subject===b.subject&&t.tenant===b.tenant&&t.by===b.runtime&&t.digest===b.manifest&&x.reserved,"没有匹配的预留记录",404);
+    return {action:x.id,digest:x.digest,status:x.status,ref:x.receipt};
   }
   if (["approve", "reserve", "outcomes"].includes(op)) {
     const x = d.actions.find((v) => v.id === b.action);
@@ -805,6 +814,9 @@ export function run(s: State, a: Actor, op: string, b: any): any {
       );
       const parentId: string | undefined = node.parent;
       node = d.tasks.find((q) => q.id === parentId);
+    }
+    if (b.context) {
+      ensure(b.context.subject===t.subject&&b.context.tenant===t.tenant&&b.context.manifest===t.digest&&b.context.op===x.op&&b.context.requestKey===x.requestKey&&b.context.task===t.id&&b.context.cost===x.cost,"执行上下文不匹配",403);
     }
     x.status = "执行中";
     x.reserved = now;

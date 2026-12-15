@@ -9,6 +9,6 @@ async function boot(){
    const db=new Store();
    try{await db.init();console.log("Database schema is current")}finally{await db.close()}
  }else if(mode==="control")await import("./main");
- else throw Error("Unknown service");
+ else (await import("../runtime/start")).start(mode);
 }
 boot().catch(()=>{console.error("启动失败，请检查服务配置与密钥来源");process.exitCode=1});

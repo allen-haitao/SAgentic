@@ -8,6 +8,9 @@
   "scripts": {
     "build": "next build --webpack",
     "start": "node --import tsx server/boot.ts",
+    "gateway": "node --import tsx server/boot.ts gateway",
+    "connector": "node --import tsx server/boot.ts connector",
+    "mcp": "node --import tsx runtime/mcp.ts",
     "migrate": "node --import tsx server/boot.ts migrate",
     "dev": "npm run build && npm start",
     "check": "tsc --noEmit",
