@@ -6,6 +6,18 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_PASSWORD: ci-local-ephemeral
+          POSTGRES_DB: guard
+          POSTGRES_USER: bootstrap
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U bootstrap -d guard"
+          --health-interval 5s --health-timeout 4s --health-retries 12
     env:
       NEXT_TELEMETRY_DISABLED: 1
     steps:
@@ -17,6 +29,18 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - name: Check enterprise identity against PostgreSQL
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGPASSWORD: ci-local-ephemeral
+          POSTGRES_USER: bootstrap
+          POSTGRES_DB: guard
+        run: |
+          export APP_PASSWORD="$(openssl rand -hex 24)"
+          sh scripts/init-db.sh
+          export TEST_PG_URL="postgresql://guard_app:$APP_PASSWORD@127.0.0.1:$PGPORT/guard"
+          node --import tsx --test tests/enterprise.integration.ts
       - run: npm run build
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run e2e

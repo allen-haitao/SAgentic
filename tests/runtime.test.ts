@@ -35,7 +35,7 @@ function deployment(){
  return {state,d,m,cmd};
 }
 async function child(command:string,args:string[],input:string,base:string,token:string){
- const p=spawn(command,args,{env:{PATH:process.env.PATH,GATEWAY_URL:base,GATEWAY_TOKEN:token,PYTHONDONTWRITEBYTECODE:"1"}});
+ const p=spawn(command,args,{env:{NODE_ENV:"test",PATH:process.env.PATH,GATEWAY_URL:base,GATEWAY_TOKEN:token,PYTHONDONTWRITEBYTECODE:"1"}});
  let output="",error="";
  p.stdout.on("data",c=>output+=c);
  p.stderr.on("data",c=>error+=c);
