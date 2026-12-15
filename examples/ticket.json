@@ -1,0 +1,12 @@
+{
+  "tenant": "tenant-a",
+  "subject": "analyst",
+  "resource": "T1",
+  "title": "Synthetic support ticket",
+  "version": "v1",
+  "ops": [
+    "ticket.read",
+    "draft.create"
+  ],
+  "limit": 2
+}

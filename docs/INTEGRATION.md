@@ -17,7 +17,7 @@ docker compose logs app
 - BOOTSTRAP_PASSWORD、APP_PASSWORD、SIGNING_KEY 分别配置独立随机值。数据库连接串内密码请用十六进制等 URL 安全字符。示例文件没有内置密钥。企业环境应由密钥管理系统注入。
 - PUBLIC_ORIGIN 是对外 HTTPS 根地址，无尾斜线。TLS 终止代理应只转发此来源。容器应用只发布到宿主机 127.0.0.1:4317。健康检查 GET /api/health，监测 ok 字段，后台任务异常超过 125 秒则为 false。
 - OIDC_AUTH、OIDC_TOKEN、OIDC_ISSUER、OIDC_JWKS、OIDC_ID、OIDC_SECRET 对应同一受信提供方。注册回调为 PUBLIC_ORIGIN 加 /api/auth/callback。采用授权码、PKCE、state、nonce、client_secret_post，校验签发者、受众、时效及 RS256 或 ES256 签名。建议由身份提供方强制 MFA 和签署时的独立复核。
-- GUARD_MEMBERS 是显式成员数组，id 对应 OIDC sub。一个身份一个项目和角色。scope 建议使用组织/项目。部署负责人栏是业务记录，签署权限由项目角色控制。会话保存于进程内，有效一小时，服务重启需重新登录。撤销成员后重启生效。
+- GUARD_MEMBERS 是显式成员数组，id 对应 OIDC sub。一个身份一个项目和角色。scope 建议使用组织/项目。部署负责人栏是业务记录，签署权限由项目角色控制。会话保存在数据库中，最长一小时并受 ID Token 到期时间约束。在治理中心可按 sub 停权、撤销会话和管理组映射。详见 [企业接入指南](ENTERPRISE.md)。
 - 应用持久化 projects、journal、requests 表。每次事务带项目上下文，SQL 策略强制项目隔离。启动账户须有首次建表和维护策略的权限。生产前评估将迁移权限从运行账户分离。初期以单实例部署，避免并发修改策略。
 - 定期执行 PostgreSQL 备份并验证独立恢复。在预发布实例确认数据、日志和审批关联后再切换。回滚应用前先验证数据结构兼容。不要通过恢复旧许可回滚安全决定。
 
@@ -48,7 +48,7 @@ docker compose logs app
 
 ## 3. API 与签名
 
-所有写接口使用 POST /api/v1/{操作}，Content-Type 为 application/json。除项目级操作外，正文需带 deployment。浏览器以同源 Cookie、Idempotency-Key、可选 If-Match 整数版本调用。命令行调用示例见 scripts/client.ts。服务请求签名必须覆盖路径、时间、身份、幂等键和完整正文。不要把签名密钥交给浏览器或模型。
+治理与运行命令使用 POST /api/v1/{操作}，Content-Type 为 application/json。除项目级操作外，正文需带 deployment。浏览器以同源 Cookie、Idempotency-Key、可选 If-Match 整数版本调用。命令行调用示例见 scripts/client.ts。服务请求签名必须覆盖路径、时间、身份、幂等键和完整正文。不要把签名密钥交给浏览器或模型。
 
 - 使用 envelope 创建请求。Idempotency-Key 为 8–120 字符的唯一键，X-Time 为毫秒级时间，X-Source 为服务 ID。X-Signature 采用 HMAC-SHA256 十六进制，输入为 canonical([time,source,path,key,body]) 的 UTF-8 字节。规范化函数在 server/engine.ts，客户端请直接复用。普通服务允许两分钟偏差，运行接口 30 秒。
 - grants 和 reserve 需要独立业务服务先检查当前资源分配、终端用户、任务目的、内容摘要、收件人、版本及撤销状态。业务服务对同一个 envelope 调用 sign(observerSecret, envelope, true)，仅返回 id 和 mac。运行工作负载在 post 的第四个参数传入该结果。业务方必须自行重建关键字段，不可盲签。两把密钥永远分开保管。
@@ -68,6 +68,7 @@ docker compose logs app
 | actions | task、op、route、target、cost、contentHash、preconditions、recipientVersion、requestKey。target 等于授权资源。摘要需覆盖规范化的最终效果 |
 | approve | 独立 reviewer 提交 action、digest。应先在权威业务系统复核原件 |
 | reserve | runtime 提交 action、digest、contentHash、target、preconditions、recipientVersion、route。返回允许后由业务网关立即执行同一冻结动作 |
+| receipt-check | observer 使用 deployment、manifest、tenant、subject、runtime 和 requestKey 读取预留的核对状态。禁止据此重复执行业务操作 |
 | outcomes | observer 提交 action、digest、requestKey、ref、status。状态取已接受、已拒绝或结果未知 |
 | revoke | task，连同后代关闭新预留。不能撤销已经发生的外部效果 |
 | incidents、incidents/{id}/steps | title 或 kind、ref。按停止请求、停止确认、核对完成、衍生数据处置、回归通过、批准恢复依次登记 |
