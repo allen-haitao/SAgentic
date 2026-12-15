@@ -15,4 +15,3 @@ if [[ ! -f out/index.html ]]; then
 fi
 echo '在浏览器中打开 http://127.0.0.1:4317/ ，按 Ctrl+C 停止'
 npm start
-

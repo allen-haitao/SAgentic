@@ -15,4 +15,3 @@ COPY package.json tsconfig.json ./
 USER node
 EXPOSE 4317
 CMD ["node","--import","tsx","server/main.ts"]
-
